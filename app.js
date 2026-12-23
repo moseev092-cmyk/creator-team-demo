@@ -57,7 +57,7 @@ function game(t,base){
 }
 // ——— заработок по действующему договору
 const line=(t,v,b,big)=>el('div','ln'+(big?' big':''),el('span','',t),b||el('span'),el('span','v',v)),DE=['Первая','Вторая','Третья','Четвёртая','Пятая','Шестая','Седьмая','Восьмая','Девятая','Десятая'];
-const tenN=g=>(DE[g.n-1]||g.n+'-я')+' десятка';
+const tenN=g=>g.size&&g.size!==10?'Первые '+rol(g.size):(DE[g.n-1]||g.n+'-я')+' десятка';
 const kst=g=>g.paid?'Выплачено':late(g)?'К выплате':'Считаем';
 function earn(o,c){
   if(c.demo)return[];
@@ -74,10 +74,10 @@ function track(S,v){const p=pos(S.map(x=>x[0]),v),f=el('i');f.style.width=p*100+
 function ten(g,k,c){
   const L=c.out.filter(o=>o.k?.g===g.n).sort((a,b)=>b.k.v-a.k.v),T=k.type==='ladder',one=!k.group;
   const d=el('details','',el('summary','',T?'Просмотры каждого ролика':'Сколько принёс каждый ролик'),...L.map((o,i)=>{const b=btn('kr','',()=>video(L,i,c));b.append(pic(o,'mini'),el('span','',el('b','',o.t),el('span','mut',sid(o.id))),el('span','v',T?sp(o.k.v):rub(o.k.s)));return b}));
-  const when=g.paid?`Выплачено, ${g.act}. Десятка закрыта, новые просмотры доплаты не добавляют`:g.end?`Просмотры считаем до ${day(g.end)}, потом подписываем отчёт и платим`:`Вышло ${g.c} из ${k.group}. Итог подведём ${T?'через месяц после выхода десятого':`через ${k.days} дней после выхода десятого`}`;
+  const when=g.paid?`Выплачено, ${g.act}. Десятка закрыта, новые просмотры доплаты не добавляют`:g.end?`Просмотры считаем до ${day(g.end)}, `+(g.pay&&g.pay!==g.end?'платим до '+day(g.pay):'потом подписываем отчёт и платим'):`Вышло ${g.c} из ${k.group}. Итог подведём ${T?'через месяц после выхода десятого':`через ${k.days} дней после выхода десятого`}`;
   return el('section','ten',el('div','gh',el('h3','',one?L[0].t:tenN(g)),badge(kst(g))),el('b','huge',rub(g.s)),el('p','mut',`${rol(g.c)}, ${g.a===g.b?'вышел '+day(g.a):'вышли '+day(g.a)+' – '+day(g.b)}. ${vw(g.v)}${g.paid?' на '+day(g.end):''}`),!g.paid&&T&&track(k.stops,g.v),g.need&&el('p','next',`Ещё ${vw(g.need)} на всю десятку, и доплата вырастет на ${rub(g.add)}`),el('p','mut',when),d)}
 const RULE=k=>k.type==='ladder'?[...k.steps.map(([a,b,s,r])=>line(a?(b?`от ${short(a)} до ${short(b)}`:`больше ${short(a)}`):`до ${short(b)}`,'+'+rub(r),el('span','mut','за каждые '+short(s)))),el('p','mut',`Складываем просмотры десяти роликов подряд в Instagram, YouTube, TikTok и ВКонтакте. Неполные 10 тыс. и 100 тыс. не считаются. Предел ${rub(k.cap)} за десятку.`)]
-  :[el('p','',`${rub(k.per1000)} за каждую 1${NB}000 просмотров в Instagram, YouTube, TikTok и ВКонтакте за первые ${k.days} дней после выхода.`+(k.group?` Платим, когда выйдут ${k.group} роликов и закончится счёт по последнему.`:''))];
+  :[el('p','',`${rub(k.per1000)} за каждую 1${NB}000 просмотров в Instagram, YouTube, TikTok и ВКонтакте за первые ${k.days} дней после выхода.`+(k.group?(k.sizes?` Первые ${rol(k.sizes[1])} оплачиваем отдельно, дальше за каждые ${k.group} роликов.`:` Платим, когда выйдут ${k.group} роликов и закончится счёт по последнему.`):''))];
 const ksum=(k,f)=>sum((k?.groups||[]).filter(f),g=>g.s),ssum=(c,st)=>sum(c.shoots.filter(s=>s.pay===st&&s.sum),s=>s.sum[0]+s.sum[1]);
 function money(c,go){
   if(c.demo)return[el('p','empty','В пробной версии суммы скрыты. Здесь креатор увидит оплату съёмок и доплату за просмотры')];
@@ -229,7 +229,7 @@ const late=g=>!g.paid&&g.end&&g.end<TD,open_=c=>(c.kpi?.groups||[]).filter(g=>!g
 function states(c){if(c.demo||!c.kpi||!c.led)return null;const L=c.led;return{calc:sum(open_(c),g=>g.s),due:sum(L.due,x=>x.sum)+sum((c.kpi.groups||[]).filter(late),g=>g.s),paid:sum(L.paid,x=>x.sum)}}
 const PS={'Оплачено':['ok','выплачено'],'Счёт на оплате':['du','к выплате']},rateSt=o=>PS[o.pay]||['','оплату уточняем'];
 function near(c){const g=open_(c).filter(g=>g.end).sort((a,b)=>a.end.localeCompare(b.end))[0],w=open_(c).find(g=>!g.end),k=c.kpi;
-  if(g)return`Ближайший расчёт ${day(g.end)}: около ${mon(g.s,c)} за просмотры${k.type==='ladder'?', '+tenN(g).toLowerCase():''}`;
+  if(g)return`${g.pay&&g.pay!==g.end?'Ближайшая выплата '+day(g.pay):'Ближайший расчёт '+day(g.end)}: около ${mon(g.s,c)} за просмотры${k.type==='ladder'?', '+tenN(g).toLowerCase():''}`;
   if(w)return`Доплату считаем за каждые ${k.group} роликов. Вышло ${w.c}, до расчёта ещё ${k.group-w.c}`;return''}
 function top2(c,go){const Z=c.demo?null:states(c),W=c.shoots.filter(s=>s.st in AT&&s.turn==='Креатор'),last=c.demo?1:2,box=el('div','top2');
   if(Z){const b=btn('st3','',()=>go(1)),n=near(c);b.append(...[['Считаем',Z.calc,'сумма ещё меняется','ca'],['К выплате',Z.due,'сумма точная','du'],['Выплачено',Z.paid,'уже у '+(team?'креатора':'вас'),'ok']].map(([t,v,m,k])=>el('span','s '+k,el('span','l',t),el('b','',mon(Math.round(v),c)),el('span','mut',m))));box.append(b);if(n)box.append(el('p','nr',n))}
