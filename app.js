@@ -10,7 +10,7 @@ const btn=(c,t,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return 
 const link=(c,t,u)=>{const a=el('a',c,t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a};
 const pic=(o,c,eager)=>{if(!o?.c)return el('span',c+' none',o?.t||'');const i=el('img',c);i.src='c/'+o.c;i.alt='';i.decoding='async';if(!eager)i.loading='lazy';return i};
 const vw=n=>sp(n)+NB+pl(n,'просмотр','просмотра','просмотров');
-let team=null,closeV=null,cur=null,teamY=0,per='';const TD=new Date().toLocaleDateString('sv');
+let team=null,closeV=null,cur=null,teamY=0,tView=0,per='';const TD=new Date().toLocaleDateString('sv');
 // ——— вход
 async function unlock(id,code){
   const x=window.CAB.b[id];if(!x)throw 0;
@@ -58,39 +58,36 @@ function game(t,base){
 // ——— заработок по действующему договору
 const line=(t,v,b,big)=>el('div','ln'+(big?' big':''),el('span','',t),b||el('span'),el('span','v',v)),DE=['Первая','Вторая','Третья','Четвёртая','Пятая','Шестая','Седьмая','Восьмая','Девятая','Десятая'];
 const tenN=g=>(DE[g.n-1]||g.n+'-я')+' десятка';
-const kst=g=>g.paid?'Оплачено':'Предварительно';
+const kst=g=>g.paid?'Оплачено':'Накоплено';
 function earn(o,c){
   if(c.demo)return[];
   const k=c.kpi,g=o.k&&k.groups.find(g=>g.n===o.k.g),ver=/-Р\d+\.\d+$/.test(o.id),r=k?.rate,a=[];
   if(!k)return[el('div','earn',line('Оплата съёмки','',badge(o.pay)))];
   if(r)a.push(ver?line('Версия ролика','',el('span','mut','входит в оплату съёмки')):line('За ролик',rub(r),badge(o.pay)));else a.push(line('Оплата съёмки','',badge(o.pay)));
   if(k.type==='none')return[el('div','earn',...a,el('p','mut',k.text+'.'))];
-  if(!o.k)a.push(line('KPI','',el('span','mut','начнём считать после выхода')));
-  else{a.push(line('KPI',rub(o.k.s),badge(kst(g))));if(r&&!ver)a.push(line('Всего за ролик',rub(r+o.k.s),null,1));
+  if(!o.k)a.push(line('За просмотры','',el('span','mut','начнём считать после выхода')));
+  else{a.push(line('За просмотры',rub(o.k.s),badge(kst(g))));if(r&&!ver)a.push(line('Всего за ролик',rub(r+o.k.s),null,1));
     const th=o.p.some(p=>p.pl==='Threads'&&p.v)?' Threads в расчёт не входит.':'';
-    a.push(el('p','mut',k.type==='ladder'?(g.paid?`Это доля ролика в KPI за первую десятку: ${rub(g.s)} выплачены по просмотрам на ${day(g.end)}, десятка закрыта.`+(o.k.v?'':' Этот ролик вышел позже расчёта.'):`KPI считается за каждые 10 роликов вместе. ${tenN(g)}: ${vw(g.v)}, KPI ${rub(g.s)}. Доля ролика по просмотрам.`+(g.end?` Итог ${day(g.end)}.`:'')):`${vw(o.k.v)} по ${rub(k.per1000)} за 1${NB}000. Считаем первые ${k.days} дней после выхода.`,g.paid?'':th))}
+    a.push(el('p','mut',k.type==='ladder'?(g.paid?`Это доля ролика в доплате за первую десятку: ${rub(g.s)} выплачены по просмотрам на ${day(g.end)}, десятка закрыта.`+(o.k.v?'':' Этот ролик вышел позже расчёта.'):`Доплата считается за каждые 10 роликов вместе. ${tenN(g)}: ${vw(g.v)}, доплата ${rub(g.s)}. Доля ролика по просмотрам.`+(g.end?` Итог ${day(g.end)}.`:'')):`${vw(o.k.v)} по ${rub(k.per1000)} за 1${NB}000. Считаем первые ${k.days} дней после выхода.`,g.paid?'':th))}
   return[el('div','earn',...a)]}
 function track(S,v){const p=pos(S.map(x=>x[0]),v),f=el('i');f.style.width=p*100+'%';return el('div','track st0',el('div','rail',f),...S.map(([a,r],i)=>{const m=el('div','mk'+(v>=a?' on':''),el('span','',i?short(a):'0'),el('span','',i?sp(r)+NB+'₽':''));m.style.left=i/(S.length-1)*100+'%';return m}))}
 function ten(g,k,c){
   const L=c.out.filter(o=>o.k?.g===g.n).sort((a,b)=>b.k.v-a.k.v),T=k.type==='ladder',one=!k.group;
   const d=el('details','',el('summary','','Сколько принёс каждый ролик'),...L.map((o,i)=>{const b=btn('kr','',()=>video(L,i,c));b.append(pic(o,'mini'),el('span','',el('b','',o.t),el('span','mut',sid(o.id)+' · '+vw(o.k.v))),el('span','v',rub(o.k.s)));return b}));
   const when=g.paid?`Выплачено, ${g.act}. Десятка закрыта, новые просмотры доплаты не добавляют`:g.end?`Просмотры считаем до ${day(g.end)}, потом подписываем отчёт и платим`:`Вышло ${g.c} из ${k.group}. Итог подведём ${T?'через месяц после выхода десятого':`через ${k.days} дней после выхода десятого`}`;
-  return el('section','ten',el('div','gh',el('h3','',one?L[0].t:tenN(g)),badge(kst(g))),el('b','huge',rub(g.s)),el('p','mut',`${rol(g.c)}, ${g.a===g.b?'вышел '+day(g.a):'вышли '+day(g.a)+' – '+day(g.b)}. ${vw(g.v)}${g.paid?' на '+day(g.end):''}`),!g.paid&&T&&track(k.stops,g.v),g.need&&el('p','next',`Ещё ${vw(g.need)} на всю десятку, и KPI вырастет на ${rub(g.add)}`),el('p','mut',when),d)}
+  return el('section','ten',el('div','gh',el('h3','',one?L[0].t:tenN(g)),badge(kst(g))),el('b','huge',rub(g.s)),el('p','mut',`${rol(g.c)}, ${g.a===g.b?'вышел '+day(g.a):'вышли '+day(g.a)+' – '+day(g.b)}. ${vw(g.v)}${g.paid?' на '+day(g.end):''}`),!g.paid&&T&&track(k.stops,g.v),g.need&&el('p','next',`Ещё ${vw(g.need)} на всю десятку, и доплата вырастет на ${rub(g.add)}`),el('p','mut',when),d)}
 const RULE=k=>k.type==='ladder'?[...k.steps.map(([a,b,s,r])=>line(a?(b?`от ${short(a)} до ${short(b)}`:`больше ${short(a)}`):`до ${short(b)}`,'+'+rub(r),el('span','mut','за каждые '+short(s)))),el('p','mut',`Складываем просмотры десяти роликов подряд в Instagram, YouTube, TikTok и ВКонтакте. Неполные 10 тыс. и 100 тыс. не считаются. Предел ${rub(k.cap)} за десятку.`)]
   :[el('p','',`${rub(k.per1000)} за каждую 1${NB}000 просмотров в Instagram, YouTube, TikTok и ВКонтакте за первые ${k.days} дней после выхода.`+(k.group?` Платим, когда выйдут ${k.group} роликов и закончится счёт по последнему.`:''))];
 const ksum=(k,f)=>sum((k?.groups||[]).filter(f),g=>g.s),ssum=(c,st)=>sum(c.shoots.filter(s=>s.pay===st&&s.sum),s=>s.sum[0]+s.sum[1]);
 function money(c,go){
-  if(c.demo)return[el('p','empty','В пробной версии суммы скрыты. Здесь креатор увидит оплату съёмок и KPI за просмотры')];
+  if(c.demo)return[el('p','empty','В пробной версии суммы скрыты. Здесь креатор увидит оплату съёмок и доплату за просмотры')];
   const k=c.kpi,a=[],pd=ssum(c,'Оплачено')+ksum(k,g=>g.paid)+sum(c.extra.filter(x=>x.st==='Оплачено'),x=>x.sum),wt=ssum(c,'Счёт на оплате'),pre=ksum(k,g=>!g.paid);
-  if(k&&!k.signed)a.push(el('p','draft','Договор не подписан, условия из проекта. Креатор этот расчёт не видит.'));
-  const N=[[pd,'выплачено'],[wt,'счёт на оплате'],[pre,'KPI предварительно']].filter(([n],i)=>n||i===2&&k?.groups);
-  if(N.length)a.push(el('div','nums sum',...N.map(([n,t])=>el('div','',el('b','',rub(Math.round(n))),el('span','',t)))));
-  const wk=sum(c.shoots.filter(s=>isPaid(s.pay)&&s.sum),s=>s.sum[0]),ex=sum(c.shoots.filter(s=>isPaid(s.pay)&&s.sum),s=>s.sum[1]),kp=ksum(k,g=>g.paid);
-  if((wk>0)+(ex>0)+(kp>0)>1)a.push(el('p','mut sp','Выплачено: '+[[wk,'ролики'],[kp,'KPI'],[ex,'расходы на съёмку']].filter(x=>x[0]).map(([n,t])=>t+' '+rub(n)).join(', ')));
-  a.push(el('h3','','KPI за просмотры'));
-  if(!k)a.push(el('p','mut','Условия KPI по этому договору ещё не внесены'));
+  if(k&&!k.signed)a.push(el('p','draft',team?'Договор не подписан, условия из проекта. Креатор этот расчёт не видит.':'Договор ещё не подписан'));
+  const Z=total(c);if(Z.n)a.push(el('p','mut',`Накоплено ${rub(Z.acc)}: за ролики ${rub(Z.a)}, за просмотры ${rub(Z.b)}. Сумма за просмотры предварительная, пока идёт счёт.`),Z.paid&&el('p','mut sp',`Оплачено ${rub(Z.paid)}: за ролики ${rub(Z.pa)}, за просмотры ${rub(Z.pb)}. Расходы на съёмку сюда не входят, они ниже, у каждой съёмки.`));
+  a.push(el('h3','','Доплата за просмотры'));
+  if(!k)a.push(el('p','mut','Условия доплаты по этому договору ещё не внесены'));
   else if(k.type==='none')a.push(el('p','mut',k.text));
-  else{a.push(...(k.groups.length?[...k.groups].sort((x,y)=>(!!x.paid-!!y.paid)||x.n-y.n).map(g=>ten(g,k,c)):[el('p','mut','Начнём считать, когда выйдет первый ролик')]),el('details','rule',el('summary','','Как считается KPI'),...RULE(k)))}
+  else{a.push(...(k.groups.length?[...k.groups].sort((x,y)=>(!!x.paid-!!y.paid)||x.n-y.n).map(g=>ten(g,k,c)):[el('p','mut','Начнём считать, когда выйдет первый ролик')]),el('details','rule',el('summary','','Как считается доплата'),...RULE(k)))}
   if(c.shoots.length)a.push(el('h3','','Оплата съёмок'),...c.shoots.map(s=>payRow(s,rolls(c).some(o=>shootOf(o.id)===s.id)&&go)));
   if(c.extra.length)a.push(el('h3','','Доплаты'),...c.extra.map(x=>el('div','row',el('div','',el('b','',x.t)),badge(x.st),el('span','v',rub(x.sum)))));
   return a}
@@ -122,12 +119,12 @@ function nextView(c){
       el('p','jt',s.you?(team?'От креатора: ':'От вас: ')+YOU[s.k]:(team?WE[s.k][0].toUpperCase()+WE[s.k].slice(1):'От вас ничего не нужно, '+WE[s.k])),(when||due)&&el('p','mut',[when,due].filter(Boolean).join(' · '))))});
   a.push(el('h3','','Скоро выйдут'));
   if(up.length)a.push(el('div','soon',...up.slice(0,6).map((o,i)=>{const b=btn('kr','',()=>video(up.map(x=>({...x,w:1})),i,c));b.append(pic(o,'mini'),el('span','',el('b','',o.t),el('span','mut',o.b)),el('span','v',soon(o.d)));return b})));
-  const mo=up.length-6;if(mo>0)a.push(el('p','mut sp','Ещё '+rol(mo)+' с датой смотрите во вкладке «Ролики», «Ждут выхода».'));
+  const mo=up.length-6;if(mo>0)a.push(el('p','mut sp','Ещё '+rol(mo)+' с датой смотрите во вкладке «Ролики», «Не выложены».'));
   if(nd)a.push(el('p','mut sp',(up.length?'И ещё ':'')+rol(nd)+' пока без даты. Её назначает SMM.'));
   if(!c.wait.length)a.push(el('p','mut','Готовых роликов в очереди нет'));
   const P=planView(c).slice(0,2);if(P[0].children.length)a.push(el('details','rule',el('summary','','Итоги по кварталам'),...P));
   return a}
-const badge=t=>el('span','bd '+({'Оплачено':'ok','Счёт на оплате':'wt','Предварительно':'pr'}[t]||''),t||'Счёта ещё нет');
+const badge=t=>el('span','bd '+({'Оплачено':'ok','Счёт на оплате':'wt','Накоплено':'pr'}[t]||''),t||'Счёта ещё нет');
 const payRow=(s,go)=>{const r=el(go?'button':'div','row'+(go?' lk':''),el('div','',el('b','',(s.n?'Съёмка '+s.n+' · ':'')+s.brand),el('div','mut',[s.date?day(s.date):'дата не назначена',s.sum?'ролики '+rub(s.sum[0])+(s.sum[1]?' и расходы '+rub(s.sum[1]):''):s.ready?rol(s.ready):s.st].join(' · '))),badge(s.pay),el('span','v',s.sum?rub(s.sum[0]+s.sum[1]):''));if(go){r.type='button';r.onclick=()=>go(s.id);r.setAttribute('aria-label',`Съёмка ${s.n}, показать ролики`)}return r};
 // ——— лента
 const sid=id=>(id.match(/-((?:С|СТ)[\d.]+-.+)$/)||[0,id])[1],shootOf=id=>id.replace(/-[^-]+$/,''),isPaid=p=>p==='Оплачено',notPaid=p=>['Счёт на оплате','Счёта ещё нет'].includes(p);
@@ -136,34 +133,46 @@ const norm=t=>t.toLowerCase().replace(/ё/g,'е').replace(/[cpt]/g,x=>({c:'с',p
 const hit=(o,q)=>!q||norm(o.id).includes(norm(q))||o.t.toLowerCase().replace(/ё/g,'е').includes(q.trim().toLowerCase().replace(/ё/g,'е'));
 const rolls=c=>{const paid=new Map(c.shoots.map(s=>[s.id,s.pay]));return[...c.out,...c.wait.map(w=>({...w,w:1}))].map(o=>Object.assign(o,{pay:paid.get(shootOf(o.id))}))};
 const soon=d=>d===TD?'сегодня':day(d).slice(0,5);
-function tile(o,click,full){const b=btn('tile'+(o.w?' wait':''),'',click);b.setAttribute('aria-label',`${o.id}, ${o.t}${o.w?', ждёт выхода':', '+vw(o.v)}`);
-  b.append(el('span','pc',pic(o,'cv'),el('span','ov',o.w?(o.d?'Выйдет '+soon(o.d):'Дату уточняем'):o.m?'▶'+NB+short(o.v):'Считаем',o.k?.s?el('em','','+'+rub(o.k.s)):''),isPaid(o.pay)&&el('span','pd','Оплачен')),team&&el('b','id',full?o.id.split('-')[0]+' '+sid(o.id):sid(o.id))||'',el('span','tt',o.t));return b}
+const isV=o=>/-Р\d+\.\d+$/.test(o.id);
+function cash(o,c){c=o.own||c;if(c.demo)return null;const k=c.kpi;if(!k)return{q:'Оплату уточняем'};if(isV(o)&&!o.k?.s||!k.rate)return{q:'Входит в оплату съёмки'};
+  const g=o.k&&k.groups?.find(g=>g.n===o.k.g),a=isV(o)?0:k.rate,b=o.k?.s||0,A=isPaid(o.pay),B=!!g?.paid;return{paid:(A?a:0)+(B?b:0),acc:(A?0:a)+(B?0:b),a:A?0:a,b:B?0:b,pa:A?a:0,pb:B?b:0}}
+const total=c=>{const L=rolls(c).map(o=>cash(o,c)).filter(x=>x&&!x.q);return{n:L.length,acc:sum(L,x=>x.acc),paid:sum(L,x=>x.paid),a:sum(L,x=>x.a),b:sum(L,x=>x.b),pa:sum(L,x=>x.pa),pb:sum(L,x=>x.pb)}};
+const nextPay=c=>(c.kpi?.groups||[]).filter(g=>!g.paid&&g.end&&g.end>=TD).map(g=>g.end).sort()[0];
+const BC={'Biorepair®':['bio','Biorepair'],'«Предгорья Белухи»':['pb','ПБ'],'Blanx':['bl','BlanX']},brand=o=>{const[k,t]=BC[o.b]||['','' +o.b];return el('span','br '+k,t)};
+const shN=o=>{const m=shootOf(o.id).match(/-(СТ|С)0*([\d.]+)$/);return m?(m[1]==='СТ'?'Сторис ':'Съёмка ')+m[2]:''};
+const stat=o=>o.w?(o.d?el('span','ss pl',o.d===TD?'Выйдет сегодня':'Выйдет '+soon(o.d)):el('span','ss no','Не выложен')):el('span','ss ok','Выложен '+day(o.d).slice(0,5));
+function tile(o,click,full,c){const m=cash(o,c||{demo:true}),b=btn('tile'+(o.w?' wait':''),'',click);b.setAttribute('aria-label',[shN(o),o.b,o.t,o.w?'не выложен':'выложен',!o.w&&vw(o.v),m&&!m.q&&'накоплено '+rub(m.acc)+', оплачено '+rub(m.paid)].filter(Boolean).join(', '));
+  b.append(el('span','pc',pic(o,'cv'),!o.w&&el('span','ov',o.m?'▶'+NB+short(o.v):'Считаем')),el('span','lb',brand(o),el('span','sh',shN(o))));
+  const who=o.own||full;if(who)b.append(el('span','wh',who.name+(who.city?', '+who.city:'')));
+  b.append(el('span','tt',o.t),stat(o));
+  if(m)b.append(m.q?el('span','mn q',m.q):el('span','mn',m.acc>0&&el('span','ac',el('b','',rub(m.acc)),' накоплено'),m.paid>0&&el('span','pa',el('b','',rub(m.paid)),' оплачено')));
+  return b}
 const find=(v,f,ph)=>{const i=el('input','find');i.type='search';i.placeholder=ph;i.value=v;i.setAttribute('aria-label',ph);i.autocapitalize='off';i.oninput=()=>f(i.value);return i};
 const pick=(L,v,f,n)=>{const e=el('select','',...L.map(([k,t])=>{const o=el('option','',t);o.value=k;return o}));e.value=v;e.setAttribute('aria-label',n);e.classList.toggle('on',v!==L[0][0]);e.onchange=()=>f(e.value);return e};
 function feed(c,shoot=''){
-  const all=rolls(c),S={k:'all',q:'',s:shoot,p:'',o:'d'};let n=30;if(!all.length)return[el('p','empty','Здесь появятся ролики, как только мы примем первую съёмку')];
+  const all=c.all||rolls(c),S={k:'all',q:'',s:shoot,p:'',o:'d'};let n=30;if(!all.length)return[el('p','empty','Здесь появятся ролики, как только мы примем первую съёмку')];
   const chips=el('div','chips'),sel=el('div','sel'),grid=el('div','grid'),no=el('p','empty','Ничего не нашлось'),more=btn('more','',()=>{n+=60;draw()}),set=(k,v)=>{S[k]=v;n=30;draw()};
-  const K=[['all','Все',()=>1],['out','Вышли',o=>!o.w],['wait','Ждут выхода',o=>o.w]],P=[['','Любая оплата',()=>1],['y','Оплачены',o=>isPaid(o.pay)],['n','Не оплачены',o=>notPaid(o.pay)],['u','Оплата уточняется',o=>!isPaid(o.pay)&&!notPaid(o.pay)]];
+  const K=[['all','Все',()=>1],['out','Выложены',o=>!o.w],['wait','Не выложены',o=>o.w]],P=[['','Любая оплата',()=>1],['y','Оплачены',o=>isPaid(o.pay)],['n','Не оплачены',o=>notPaid(o.pay)],['u','Оплата уточняется',o=>!isPaid(o.pay)&&!notPaid(o.pay)]];
   const O={d:(a,b)=>(!!a.w-!!b.w)||(a.w?(a.d||'9').localeCompare(b.d||'9'):(b.d||'').localeCompare(a.d||'')),v:(a,b)=>(b.v||0)-(a.v||0),i:(a,b)=>sid(a.id).localeCompare(sid(b.id),'ru',{numeric:true})};
-  const sh=c.shoots.filter(s=>all.some(o=>shootOf(o.id)===s.id)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const sh=(c.all?[]:c.shoots).filter(s=>all.some(o=>shootOf(o.id)===s.id)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const draw=()=>{
     const base=all.filter(o=>hit(o,S.q)&&(!S.s||shootOf(o.id)===S.s)&&P.find(p=>p[0]===S.p)[2](o)),L=base.filter(K.find(k=>k[0]===S.k)[2]).sort(O[S.o]);
     chips.replaceChildren(...K.map(([k,t,f])=>{const b=btn('',t+' ',()=>set('k',k));b.append(el('span','cnt',sp(base.filter(f).length)));b.setAttribute('aria-pressed',k===S.k);return b}));
-    sel.replaceChildren(pick([['','Все съёмки'],...sh.map(s=>[s.id,`С${s.n} · ${s.brand}${s.date?' · '+day(s.date):''}`])],S.s,v=>set('s',v),'Съёмка'),...(c.demo?[]:[pick(P.filter(p=>!p[0]||all.some(p[2])),S.p,v=>set('p',v),'Оплата')]),pick([['d','Сначала новые'],['v','Больше просмотров'],['i','По номеру ID']],S.o,v=>set('o',v),'Порядок'));
-    grid.replaceChildren(...L.slice(0,n).map((o,i)=>tile(o,()=>video(L,i,c))));no.hidden=!!L.length;more.hidden=n>=L.length;more.textContent='Показать ещё '+Math.min(60,L.length-n)};
-  const tools=el('div','tools',find('',v=>set('q',v),'Название или номер ролика'),sel),tg=btn('lnk tg','Поиск и сортировка',()=>{tools.hidden=!tools.hidden;tg.setAttribute('aria-expanded',!tools.hidden)});tools.hidden=!team&&!shoot;tg.hidden=!!team;tg.setAttribute('aria-expanded',!tools.hidden);
+    sel.replaceChildren(...(c.all?[]:[pick([['','Все съёмки'],...sh.map(s=>[s.id,`С${s.n} · ${s.brand}${s.date?' · '+day(s.date):''}`])],S.s,v=>set('s',v),'Съёмка')]),...(c.demo?[]:[pick(P.filter(p=>!p[0]||all.some(p[2])),S.p,v=>set('p',v),'Оплата')]),pick([['d','Сначала новые'],['v','Больше просмотров'],['i','По номеру ID']],S.o,v=>set('o',v),'Порядок'));
+    grid.replaceChildren(...L.slice(0,n).map((o,i)=>tile(o,()=>video(L,i,c),0,c)));no.hidden=!!L.length;more.hidden=n>=L.length;more.textContent='Показать ещё '+Math.min(60,L.length-n)};
+  const tools=el('div','tools',find('',v=>set('q',v),'Название или номер ролика'),sel),tg=btn('lnk tg','Поиск и сортировка',()=>{tools.hidden=!tools.hidden;tg.setAttribute('aria-expanded',!tools.hidden)});tools.hidden=!shoot;tg.hidden=!!c.all;tg.setAttribute('aria-expanded',!tools.hidden);
   draw();return[chips,tg,tools,grid,no,more];
 }
 // ——— ролик
 async function src(f){const q=new URLSearchParams({public_key:f[0],fields:'file'});if(f[1])q.set('path',f[1]);const r=await fetch('https://cloud-api.yandex.net/v1/disk/public/resources?'+q,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;return(await r.json()).file}
 const idb=o=>{const b=btn('idb','',async()=>{try{await navigator.clipboard.writeText(o.id);m.textContent='Скопировано'}catch{m.textContent='Не вышло, выделите ID'}setTimeout(()=>m.textContent='Копировать',1800)}),m=el('span','mut','Копировать');b.append(el('b','',o.id),m);return b};
-function video(L,i,c){
+function video(L,i,c0){
   closeV?.();const D=el('dialog','dlg'),from=document.activeElement;let tok=0,x0=null;
-  const draw=()=>{const o=L[i],my=++tok,stage=el('div','stage',pic(o,'bg',1)),msg=el('p','msg','');
+  const draw=()=>{const o=L[i],c=o.own||c0,my=++tok,stage=el('div','stage',pic(o,'bg',1)),msg=el('p','msg','');
     if(o.f){const v=el('video');v.controls=true;v.playsInline=true;v.preload='metadata';if(o.c)v.poster='c/'+o.c;stage.replaceChildren(v,msg);
       const bad=()=>{if(my!==tok)return;msg.replaceChildren('Здесь не открылся. ',link('','Смотреть на Яндекс.Диске',f1(o.f)))};
       v.onerror=()=>v.src&&bad();src(o.f).then(u=>{if(my!==tok)return;v.src=u;v.play().catch(()=>{})}).catch(bad)}
-    const info=el('div','info',team&&idb(o),el('h2','',o.t),el('p','mut',o.b));
+    const info=el('div','info',team&&idb(o),el('div','lb',brand(o),el('span','sh',shN(o)),stat(o)),el('h2','',o.t));
     if(o.w)info.append(el('p','mid',o.d?'Выйдет '+day(o.d):'Ждёт выхода'),el('p','mut',o.d?'Дата по плану, может сдвинуться':'Дату уточняем'));
     else info.append(el('b','huge',o.m?sp(o.v):'Считаем'),el('p','mut',(o.m?pl(o.v,'просмотр','просмотра','просмотров')+' · ':'')+'вышел '+day(o.d)+' · '+sp(o.p.length)+NB+pl(o.p.length,'публикация','публикации','публикаций')));
     info.append(...earn(o,c));
@@ -182,13 +191,18 @@ const f1=f=>f[0]+(f[1]?encodeURI(f[1]):'');
 // ——— профиль
 const top_=c=>[...c.out,...c.wait].find(o=>o.id===c.ava&&o.c)||[...c.out].sort((a,b)=>b.v-a.v).find(o=>o.c)||c.wait.find(o=>o.c);
 const ava=(c,s)=>{const t=top_(c);return t?pic(t,'ava '+s,1):el('span','ava '+s+' none',c.name[0])};
+function top2(c,go){const Z=c.demo?null:total(c),D=nextPay(c),W=c.shoots.filter(s=>s.st in AT&&s.turn==='Креатор'),last=c.demo?1:2;
+  const row=(k,t,b,m,f)=>{const x=btn('tp '+k,'',f);x.append(el('span','l',t),b,m&&el('span','mut',m),el('span','go','›'));return x};
+  return el('div','top2',
+    Z&&(Z.n?row('mo','Накоплено',el('b','big2',rub(Z.acc)),[Z.paid&&'Уже оплачено '+rub(Z.paid),D&&'ближайший расчёт '+day(D)].filter(Boolean).join(' · '),()=>go(1)):row('mo','Оплата',el('b','',c.kpi?.text?'За съёмку целиком':'Условия уточняем'),c.kpi?.text||'',()=>go(1))),
+    W.length?row('do',team?'Ждём креатора':'Ход за вами',el('b','',W.map(s=>YOU[AT[s.st]]+(s.n?', съёмка '+(+s.n):'')).join('; ')),W.map(s=>s.due&&s.due>=TD&&'Срок '+day(s.due)).filter(Boolean).join(' · '),()=>go(last)):row('do ok2',team?'Креатор':'Сейчас',el('b','',team?'Ничего не должен':'От вас ничего не нужно'),'',()=>go(last)))}
 function show(c,built,back){
   document.title=c.name+' · Smart Beauty';const P=sum(c.out,o=>o.p.length),V=sum(c.out,o=>o.v);
   const st=[[sp(c.out.length),pl(c.out.length,'ролик вышел','ролика вышло','роликов вышло')],[sp(P),pl(P,'публикация','публикации','публикаций')],[short(V),'просмотров']];
   const tabs=el('div','tabs'),body=el('div');tabs.setAttribute('role','tablist');
-  const T=[['Ролики',x=>feed(c,x)],...(c.demo?[]:[['Заработок',()=>money(c,id=>{open(0,id);tabs.scrollIntoView()})]]),['Что дальше',()=>nextView(c)]],open=(k,x)=>{tabs.replaceChildren(...T.map(([t],i)=>{const b=btn('',t,()=>open(i));b.setAttribute('role','tab');b.setAttribute('aria-selected',i===k);return b}));body.replaceChildren(...T[k][1](x))};
+  const T=[['Ролики',x=>feed(c,x)],...(c.demo?[]:[['Оплата',()=>money(c,id=>{open(0,id);tabs.scrollIntoView()})]]),['Что дальше',()=>nextView(c)]],open=(k,x)=>{tabs.replaceChildren(...T.map(([t],i)=>{const b=btn('',t,()=>open(i));b.setAttribute('role','tab');b.setAttribute('aria-selected',i===k);return b}));body.replaceChildren(...T[k][1](x))};
   app.replaceChildren(el('header','me',ava(c,'l'),el('div','who',el('div','nm',el('h1','',c.name),back||btn('lnk','Выйти',exit)),el('p','mut',[c.city,c.id].filter(Boolean).join(' · '))),el('div','st',...st.map(([n,t])=>el('div','',el('b','',n),el('span','',t))))),
-    c.kpi?.groups?.length?(b=>{b.append(el('span','','KPI за просмотры'),el('b','',rub(ksum(c.kpi,g=>!g.paid))),el('span','mut',ksum(c.kpi,g=>g.paid)?'предварительно, ещё '+rub(ksum(c.kpi,g=>g.paid))+' выплачено':'предварительно'),el('span','go','›'));return b})(btn('kp','',()=>open(1))):'',
+    top2(c,k=>open(k)),
     tabs,body,el('p','foot mut',`${c.measured?'Большинство просмотров на '+day(c.measured)+', точная дата у каждой ссылки. ':''}Нашли ошибку? Напишите в рабочий чат и приложите номер ролика.`));open(0);scrollTo(0,0)}
 const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 function openC(id,stay){if(!stay){teamY=scrollY;history.pushState({c:id},'')}cur=id;show(team.creators[id],team.built,btn('lnk bk','‹ Все креаторы',()=>{if(stay){history.replaceState(null,'');cur=null;showTeam()}else history.back()}))}
@@ -197,14 +211,15 @@ function showTeam(y=0){
   document.title='Креаторы · Smart Beauty';const A=Object.values(team.creators),all=A.flatMap(c=>c.out),wt=A.flatMap(c=>c.wait),nod=L=>L.filter(o=>!o.d).length;
   const months=[...new Set(all.map(o=>(o.d||'').slice(0,7)).filter(Boolean))].sort().reverse().slice(0,3),inP=o=>!per||(o.d||'').startsWith(per);
   const res=el('div','grid'),no=el('p','empty','Ничего не нашлось'),main=el('div'),chips=el('div','chips'),nums=el('div','nums'),list=el('div','team');no.hidden=true;
-  const look=q=>{q=q.trim();const L=q.length>1?A.flatMap(c=>rolls(c).filter(o=>hit(o,q)).map(o=>[o,c])).slice(0,60):[];main.hidden=q.length>1;no.hidden=q.length<2||!!L.length;res.replaceChildren(...L.map(([o,c])=>tile(o,()=>video([o],0,c),1)))};
+  const look=q=>{q=q.trim();const L=q.length>1?A.flatMap(c=>rolls(c).filter(o=>hit(o,q)).map(o=>[o,c])).slice(0,60):[];main.hidden=q.length>1;no.hidden=q.length<2||!!L.length;res.replaceChildren(...L.map(([o,c])=>tile(o,()=>video([o],0,c),c,c)))};
   const draw=()=>{
     chips.replaceChildren(...[['','Всё время'],...months.map(m=>[m,MN[m.slice(5)-1]])].map(([k,t])=>{const b=btn('',t,()=>{per=k;draw()});b.setAttribute('aria-pressed',k===per);return b}));
     const O=all.filter(inP),n=nod(wt);
     nums.replaceChildren(...[[sp(O.length),pl(O.length,'ролик вышел','ролика вышло','роликов вышло')],[short(sum(O,o=>o.v)),per?'просмотров у этих роликов':'просмотров'],[sp(wt.length),'ждут выхода сейчас',n&&'без даты '+sp(n)]].map(([b,t,w])=>el('div','',el('b','',b),el('span','',t),w?el('span','warn',w):null)));
     list.replaceChildren(...A.map(c=>{const o=c.out.filter(inP);return{c,n:o.length,v:sum(o,x=>x.v)}}).sort((a,b)=>b.v-a.v||b.n-a.n).map(({c,n,v})=>{const b=btn('card','',()=>openC(c.id)),w=c.wait.length,z=nod(c.wait);
-      b.append(ava(c,'m'),el('span','ct',el('b','',c.name),el('span','mut',c.city||c.id),w?el('span','mut wq','Ждут выхода '+w,z?el('span','warn','Без даты '+z):null):null),el('span','cv2',el('b','',n?short(v):'—'),el('span','mut',n?rol(n):'не выходили')));return b}))};
-  draw();main.append(chips,nums,el('h3','','По креаторам'),list);
+      b.append(ava(c,'m'),el('span','ct',el('b','',c.name),el('span','mut',c.city||c.id),w?el('span','mut wq','Ждут выхода '+w,z?el('span','warn','Без даты '+z):null):null),el('span','cv2',el('b','',n?short(v):'—'),el('span','mut',n?rol(n):'не выходили'),!c.demo&&(z=>z.n?el('span','acc',z.acc?rub(z.acc)+' накоплено':'всё оплачено'):el('span','mut','оплату уточняем'))(total(c))));return b}))};
+  draw();const tb=el('div','tabs'),box=el('div'),every=()=>feed({all:A.flatMap(c=>rolls(c).map(o=>Object.assign(o,{own:c}))),demo:A.every(c=>c.demo),shoots:[],out:[],wait:[]}),go=k=>{tView=k;tb.replaceChildren(...['Креаторы','Все ролики'].map((t,i)=>{const b=btn('',t,()=>go(i));b.setAttribute('role','tab');b.setAttribute('aria-selected',i===k);return b}));box.replaceChildren(...(k?every():[chips,nums,el('h3','','По креаторам'),list]))};
+  main.append(tb,box);go(tView);
   app.replaceChildren(el('header','nm th',el('h1','','Креаторы'),btn('lnk','Выйти',exit)),find('',look,'Найти ролик'),res,no,main,el('p','foot mut','Данные из реестра на '+day(team.built)+'. Просмотры считаем по всем площадкам.'));scrollTo(0,y)}
 (async()=>{let p=null;const h=decodeURIComponent(location.hash.slice(1)).split('.');if(h.length===2){p=h;history.replaceState(null,'',location.pathname)}else try{p=JSON.parse(localStorage.getItem('cab'))}catch{}
   if(p){app.replaceChildren(el('p','mut','Открываем…'));if(await go(...p))return}login(h.length===2?'Ссылка не подошла. Введите ID и код.':'')})();
