@@ -10,7 +10,7 @@ const btn=(c,t,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return 
 const link=(c,t,u)=>{const a=el('a',c,t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a};
 const pic=(o,c,eager)=>{if(!o?.c)return el('span',c+' none',o?.t||'');const i=el('img',c);i.src='c/'+o.c;i.alt='';i.decoding='async';if(!eager)i.loading='lazy';return i};
 const vw=n=>sp(n)+NB+pl(n,'просмотр','просмотра','просмотров');
-let team=null,closeV=null;
+let team=null,closeV=null,cur=null,teamY=0,per='';const TD=new Date().toLocaleDateString('sv');
 // ——— вход
 async function unlock(id,code){
   const x=window.CAB.b[id];if(!x)throw 0;
@@ -21,19 +21,19 @@ async function unlock(id,code){
 function login(msg=''){
   team=null;document.title='Страница креатора · Smart Beauty';
   const f=el('form','login'),i=el('input'),c=el('input'),e=el('p','err',msg),b=el('button','pri','Открыть');e.setAttribute('role','alert');
-  i.id='id';i.autocomplete='username';i.placeholder='МАРИЯ02';i.required=true;c.id='code';c.autocomplete='current-password';c.placeholder='XXXX-XXXX-XXXX';c.required=true;
+  i.id='id';i.autocomplete='username';i.placeholder='Например, МАРИЯ02';i.required=true;c.id='code';c.autocomplete='current-password';c.placeholder='12 букв и цифр';c.required=true;
   const L=(t,n)=>{const l=el('label','',t);l.htmlFor=n;return l};
-  f.append(el('h1','','Страница креатора'),el('p','mut','Ваши ролики, просмотры и оплата'),L('Ваш ID','id'),i,L('Код из сообщения','code'),c,b,e);
+  f.append(el('h1','','Страница креатора'),el('p','mut','Проще всего открыть личную ссылку от продюсера. Если её нет под рукой, введите ID и код'),L('Ваш ID','id'),i,L('Код из сообщения','code'),c,b,e);
   f.onsubmit=async v=>{v.preventDefault();b.disabled=true;b.textContent='Открываем…';e.textContent='';await go(i.value,c.value)||(b.disabled=false,b.textContent='Открыть',e.textContent='ID или код не подошёл. Проверьте сообщение от продюсера.')};
   app.replaceChildren(f);i.focus();
 }
 async function go(id,code){
-  id=id.trim().toUpperCase();code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');let d;
+  id=id.trim().toUpperCase().replace(/\s/g,'').replace(/[ABCEHKMOPTX]/g,x=>'АВСЕНКМОРТХ'['ABCEHKMOPTX'.indexOf(x)]);code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');let d;
   try{d=await unlock(id,code)}catch{return false}
-  try{sessionStorage.setItem('cab',JSON.stringify([id,code]))}catch{}
-  if(d.team){team=d;showTeam()}else show(d.creator,d.built);return true
+  try{localStorage.setItem('cab',JSON.stringify([id,code]))}catch{}
+  if(d.team){team=d;const c=history.state?.c;c&&d.creators[c]?openC(c,1):showTeam()}else show(d.creator,d.built);return true
 }
-const exit=()=>{try{sessionStorage.removeItem('cab')}catch{}history.replaceState(null,'',location.pathname);login()};
+const exit=()=>{cur=null;try{localStorage.removeItem('cab')}catch{}history.replaceState(null,'',location.pathname);login()};
 // ——— доход
 const step=(t,v)=>(t.steps.findLast(([a])=>v>=a)||[0,0])[1];
 const bonus=(t,v)=>t.steps?step(t,v):Math.max(0,v-t.thr)*t.per1000/1000;
@@ -111,6 +111,22 @@ function planView(c){
   const rest=c.shoots.filter(s=>!s.done&&!s.ready);
   return [tabs,box,...(rest.length?[el('h3','','Съёмки в работе'),...rest.map(s=>el('div','row r2',el('b','',(s.n?'Съёмка '+s.n+' · ':'')+s.brand),el('span','mut',(s.date?day(s.date):'дата не назначена')+' · '+s.st)))]:[])];
 }
+const STG=['Идеи','Сценарии','Съёмка','Проверка','Выход'],AT={'Знакомимся':0,'Запланирована':0,'Согласуем идеи':0,'Согласуем сценарии':1,'Ждёт съёмки':2,'Проверяем монтаж':3},YOU=['идеи','сценарии','съёмка','ролики'],WE=['согласуем идеи','согласуем сценарии','готовим съёмку','проверяем ролики'];
+function nextView(c){
+  const W=c.shoots.filter(s=>s.st in AT).map(s=>({...s,k:AT[s.st],you:s.turn==='Креатор'})).sort((a,b)=>b.you-a.you||b.k-a.k),up=c.wait.filter(o=>o.d&&o.d>=TD),nd=c.wait.length-up.length,a=[];
+  a.push(el('h3','h0','Съёмки в работе'));
+  if(!W.length)a.push(el('p','mut','Сейчас новых съёмок нет'));
+  W.forEach(s=>{const st=el('ol','steps',...STG.map((t,i)=>{const l=el('li',i<s.k?'dn':i===s.k?'nw':'',el('i'),el('span','',t));if(i===s.k)l.setAttribute('aria-current','step');return l}));
+    const when=s.k===2?(s.date&&s.date>=TD?'Дата съёмки '+day(s.date):'Дату съёмки согласуем'):'',due=s.due&&s.due>=TD?'Срок '+day(s.due):'';
+    a.push(el('section','job',el('div','gh',el('b','',s.brand+(s.n?', съёмка '+(+s.n):'')),el('span','bd '+(s.you?'wt':''),s.you?(team?'Ждём креатора':'Ход за вами'):team&&s.turn?'Ждём: '+s.turn:'Работаем мы')),st,
+      el('p','jt',s.you?(team?'От креатора: ':'От вас: ')+YOU[s.k]:(team?WE[s.k][0].toUpperCase()+WE[s.k].slice(1):'От вас ничего не нужно, '+WE[s.k])),(when||due)&&el('p','mut',[when,due].filter(Boolean).join(' · '))))});
+  a.push(el('h3','','Скоро выйдут'));
+  if(up.length)a.push(el('div','soon',...up.slice(0,6).map((o,i)=>{const b=btn('kr','',()=>video(up.map(x=>({...x,w:1})),i,c));b.append(pic(o,'mini'),el('span','',el('b','',o.t),el('span','mut',o.b)),el('span','v',soon(o.d)));return b})));
+  const mo=up.length-6;if(mo>0)a.push(el('p','mut sp','Ещё '+rol(mo)+' с датой смотрите во вкладке «Ролики», «Ждут выхода».'));
+  if(nd)a.push(el('p','mut sp',(up.length?'И ещё ':'')+rol(nd)+' пока без даты. Её назначает SMM.'));
+  if(!c.wait.length)a.push(el('p','mut','Готовых роликов в очереди нет'));
+  const P=planView(c).slice(0,2);if(P[0].children.length)a.push(el('details','rule',el('summary','','Итоги по кварталам'),...P));
+  return a}
 const badge=t=>el('span','bd '+({'Оплачено':'ok','Счёт на оплате':'wt','Предварительно':'pr'}[t]||''),t||'Счёта ещё нет');
 const payRow=(s,go)=>{const r=el(go?'button':'div','row'+(go?' lk':''),el('div','',el('b','',(s.n?'Съёмка '+s.n+' · ':'')+s.brand),el('div','mut',[s.date?day(s.date):'дата не назначена',s.sum?'ролики '+rub(s.sum[0])+(s.sum[1]?' и расходы '+rub(s.sum[1]):''):s.ready?rol(s.ready):s.st].join(' · '))),badge(s.pay),el('span','v',s.sum?rub(s.sum[0]+s.sum[1]):''));if(go){r.type='button';r.onclick=()=>go(s.id);r.setAttribute('aria-label',`Съёмка ${s.n}, показать ролики`)}return r};
 // ——— лента
@@ -119,8 +135,9 @@ const sid=id=>(id.match(/-((?:С|СТ)[\d.]+-.+)$/)||[0,id])[1],shootOf=id=>id.r
 const norm=t=>t.toLowerCase().replace(/ё/g,'е').replace(/[cpt]/g,x=>({c:'с',p:'р',t:'т'})[x]).replace(/(^|[^\d.])(\d)(?=\D|$)/g,'$10$2').replace(/[^a-zа-я0-9.]/g,'');
 const hit=(o,q)=>!q||norm(o.id).includes(norm(q))||o.t.toLowerCase().replace(/ё/g,'е').includes(q.trim().toLowerCase().replace(/ё/g,'е'));
 const rolls=c=>{const paid=new Map(c.shoots.map(s=>[s.id,s.pay]));return[...c.out,...c.wait.map(w=>({...w,w:1}))].map(o=>Object.assign(o,{pay:paid.get(shootOf(o.id))}))};
+const soon=d=>d===TD?'сегодня':day(d).slice(0,5);
 function tile(o,click,full){const b=btn('tile'+(o.w?' wait':''),'',click);b.setAttribute('aria-label',`${o.id}, ${o.t}${o.w?', ждёт выхода':', '+vw(o.v)}`);
-  b.append(el('span','pc',pic(o,'cv'),el('span','ov',o.w?(o.d?'Выйдет '+day(o.d).slice(0,5):'Ждёт выхода'):o.m?'▶'+NB+short(o.v):'Считаем',o.k?.s?el('em','','+'+rub(o.k.s)):''),isPaid(o.pay)&&el('span','pd','Оплачен')),el('b','id',full?o.id.split('-')[0]+' '+sid(o.id):sid(o.id)),el('span','tt',o.t));return b}
+  b.append(el('span','pc',pic(o,'cv'),el('span','ov',o.w?(o.d?'Выйдет '+soon(o.d):'Дату уточняем'):o.m?'▶'+NB+short(o.v):'Считаем',o.k?.s?el('em','','+'+rub(o.k.s)):''),isPaid(o.pay)&&el('span','pd','Оплачен')),team&&el('b','id',full?o.id.split('-')[0]+' '+sid(o.id):sid(o.id))||'',el('span','tt',o.t));return b}
 const find=(v,f,ph)=>{const i=el('input','find');i.type='search';i.placeholder=ph;i.value=v;i.setAttribute('aria-label',ph);i.autocapitalize='off';i.oninput=()=>f(i.value);return i};
 const pick=(L,v,f,n)=>{const e=el('select','',...L.map(([k,t])=>{const o=el('option','',t);o.value=k;return o}));e.value=v;e.setAttribute('aria-label',n);e.classList.toggle('on',v!==L[0][0]);e.onchange=()=>f(e.value);return e};
 function feed(c,shoot=''){
@@ -134,7 +151,8 @@ function feed(c,shoot=''){
     chips.replaceChildren(...K.map(([k,t,f])=>{const b=btn('',t+' ',()=>set('k',k));b.append(el('span','cnt',sp(base.filter(f).length)));b.setAttribute('aria-pressed',k===S.k);return b}));
     sel.replaceChildren(pick([['','Все съёмки'],...sh.map(s=>[s.id,`С${s.n} · ${s.brand}${s.date?' · '+day(s.date):''}`])],S.s,v=>set('s',v),'Съёмка'),...(c.demo?[]:[pick(P.filter(p=>!p[0]||all.some(p[2])),S.p,v=>set('p',v),'Оплата')]),pick([['d','Сначала новые'],['v','Больше просмотров'],['i','По номеру ID']],S.o,v=>set('o',v),'Порядок'));
     grid.replaceChildren(...L.slice(0,n).map((o,i)=>tile(o,()=>video(L,i,c))));no.hidden=!!L.length;more.hidden=n>=L.length;more.textContent='Показать ещё '+Math.min(60,L.length-n)};
-  draw();return[find('',v=>set('q',v),'Найти по ID или названию'),chips,sel,grid,no,more];
+  const tools=el('div','tools',find('',v=>set('q',v),'Название или номер ролика'),sel),tg=btn('lnk tg','Поиск и сортировка',()=>{tools.hidden=!tools.hidden;tg.setAttribute('aria-expanded',!tools.hidden)});tools.hidden=!team&&!shoot;tg.hidden=!!team;tg.setAttribute('aria-expanded',!tools.hidden);
+  draw();return[chips,tg,tools,grid,no,more];
 }
 // ——— ролик
 async function src(f){const q=new URLSearchParams({public_key:f[0],fields:'file'});if(f[1])q.set('path',f[1]);const r=await fetch('https://cloud-api.yandex.net/v1/disk/public/resources?'+q,{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;return(await r.json()).file}
@@ -145,19 +163,20 @@ function video(L,i,c){
     if(o.f){const v=el('video');v.controls=true;v.playsInline=true;v.preload='metadata';if(o.c)v.poster='c/'+o.c;stage.replaceChildren(v,msg);
       const bad=()=>{if(my!==tok)return;msg.replaceChildren('Здесь не открылся. ',link('','Смотреть на Яндекс.Диске',f1(o.f)))};
       v.onerror=()=>v.src&&bad();src(o.f).then(u=>{if(my!==tok)return;v.src=u;v.play().catch(()=>{})}).catch(bad)}
-    const info=el('div','info',idb(o),el('h2','',o.t),el('p','mut',o.b));
+    const info=el('div','info',team&&idb(o),el('h2','',o.t),el('p','mut',o.b));
     if(o.w)info.append(el('p','mid',o.d?'Выйдет '+day(o.d):'Ждёт выхода'),el('p','mut',o.d?'Дата по плану, может сдвинуться':'Дату уточняем'));
     else info.append(el('b','huge',o.m?sp(o.v):'Считаем'),el('p','mut',(o.m?pl(o.v,'просмотр','просмотра','просмотров')+' · ':'')+'вышел '+day(o.d)+' · '+sp(o.p.length)+NB+pl(o.p.length,'публикация','публикации','публикаций')));
     info.append(...earn(o,c));
     if(!o.w)info.append(...[el('h3','','Где опубликован'),el('div','posts',...o.p.map(p=>{const k=[el('span','',el('b','',p.pl),el('span','mut',p.acc+(p.m?' · на '+day(p.m).slice(0,5):''))),el('span','v',p.m?sp(p.v):'считаем')];
       if(!p.url)return el('div','post',...k,el('span'));const a=link('post','',p.url);a.append(...k,el('span','go','↗'));a.setAttribute('aria-label',`${p.pl}, ${p.acc}, открыть публикацию`);return a}))].filter(Boolean));
+    if(!team)info.append(el('p','mut idh','Номер ролика, если нужно написать нам'),idb(o));
     const nav=(t,d,l)=>{const b=btn('nv '+(d<0?'pv':'nx'),t,()=>{i+=d;draw()});b.disabled=!L[i+d];b.setAttribute('aria-label',l);return b},x=btn('x','×',()=>D.close());x.setAttribute('aria-label','Закрыть');
     D.setAttribute('aria-label',o.t);D.replaceChildren(stage,info,el('div','navs',nav('‹',-1,'Предыдущий ролик'),nav('›',1,'Следующий ролик')),x);D.scrollTop=0};
   D.onkeydown=e=>{if(e.target.tagName==='VIDEO')return;const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&L[i+d]){i+=d;draw();D.focus()}};
   D.onclick=e=>{if(e.target===D)D.close()};
   D.ontouchstart=e=>{x0=e.target.closest('video')?null:[e.touches[0].clientX,e.touches[0].clientY]};D.ontouchend=e=>{if(!x0)return;const d=e.changedTouches[0].clientX-x0[0],y=e.changedTouches[0].clientY-x0[1];if(Math.abs(d)>70&&Math.abs(d)>2*Math.abs(y)&&L[i+(d<0?1:-1)]){i+=d<0?1:-1;draw()}};
   const pop=()=>D.close();D.onclose=()=>{tok++;D.remove();removeEventListener('popstate',pop);closeV=null;if(history.state?.v)history.back();from?.focus?.()};
-  closeV=()=>D.close();document.body.append(D);draw();D.showModal();history.pushState({v:1},'');addEventListener('popstate',pop);
+  closeV=()=>D.close();document.body.append(D);draw();D.showModal();history.pushState({...history.state,v:1},'');addEventListener('popstate',pop);
 }
 const f1=f=>f[0]+(f[1]?encodeURI(f[1]):'');
 // ——— профиль
@@ -167,15 +186,27 @@ function show(c,built,back){
   document.title=c.name+' · Smart Beauty';const P=sum(c.out,o=>o.p.length),V=sum(c.out,o=>o.v);
   const st=[[sp(c.out.length),pl(c.out.length,'ролик вышел','ролика вышло','роликов вышло')],[sp(P),pl(P,'публикация','публикации','публикаций')],[short(V),'просмотров']];
   const tabs=el('div','tabs'),body=el('div');tabs.setAttribute('role','tablist');
-  const T=[['Ролики',x=>feed(c,x)],['Заработок',()=>money(c,id=>{open(0,id);tabs.scrollIntoView()})],['План',()=>planView(c)]],open=(k,x)=>{tabs.replaceChildren(...T.map(([t],i)=>{const b=btn('',t,()=>open(i));b.setAttribute('role','tab');b.setAttribute('aria-selected',i===k);return b}));body.replaceChildren(...T[k][1](x))};
+  const T=[['Ролики',x=>feed(c,x)],...(c.demo?[]:[['Заработок',()=>money(c,id=>{open(0,id);tabs.scrollIntoView()})]]),['Что дальше',()=>nextView(c)]],open=(k,x)=>{tabs.replaceChildren(...T.map(([t],i)=>{const b=btn('',t,()=>open(i));b.setAttribute('role','tab');b.setAttribute('aria-selected',i===k);return b}));body.replaceChildren(...T[k][1](x))};
   app.replaceChildren(el('header','me',ava(c,'l'),el('div','who',el('div','nm',el('h1','',c.name),back||btn('lnk','Выйти',exit)),el('p','mut',[c.city,c.id].filter(Boolean).join(' · '))),el('div','st',...st.map(([n,t])=>el('div','',el('b','',n),el('span','',t))))),
     c.kpi?.groups?.length?(b=>{b.append(el('span','','KPI за просмотры'),el('b','',rub(ksum(c.kpi,g=>!g.paid))),el('span','mut',ksum(c.kpi,g=>g.paid)?'предварительно, ещё '+rub(ksum(c.kpi,g=>g.paid))+' выплачено':'предварительно'),el('span','go','›'));return b})(btn('kp','',()=>open(1))):'',
-    tabs,body,el('p','foot mut',`${c.measured?'Большинство просмотров на '+day(c.measured)+', точная дата у каждой ссылки. ':''}Нашли ошибку? Напишите в рабочий чат и приложите ID ролика.`));open(0);scrollTo(0,0)}
-function showTeam(){
-  document.title='Креаторы · Smart Beauty';const C=Object.values(team.creators).sort((a,b)=>sum(b.out,o=>o.v)-sum(a.out,o=>o.v));
-  const res=el('div','grid'),no=el('p','empty','Ничего не нашлось');let list;no.hidden=true;
-  const look=q=>{q=q.trim();const L=q.length>1?C.flatMap(c=>rolls(c).filter(o=>hit(o,q)).map(o=>[o,c])).slice(0,60):[];list.hidden=q.length>1;no.hidden=q.length<2||!!L.length;res.replaceChildren(...L.map(([o,c])=>tile(o,()=>video([o],0,c),1)))};
-  app.replaceChildren(el('header','nm th',el('h1','','Креаторы'),btn('lnk','Выйти',exit)),find('',look,'Найти ролик по ID или названию'),res,no,list=el('div','team',...C.map(c=>{const b=btn('card','',()=>show(c,team.built,btn('lnk','Все креаторы',showTeam)));
-    b.append(ava(c,'m'),el('span','ct',el('b','',c.name),el('span','mut',c.city||c.id)),el('span','cv2',el('b','',short(sum(c.out,o=>o.v))),el('span','mut',rol(c.out.length))));return b})),el('p','foot mut','Данные из реестра на '+day(team.built)));scrollTo(0,0)}
-(async()=>{let p=null;const h=decodeURIComponent(location.hash.slice(1)).split('.');if(h.length===2){p=h;history.replaceState(null,'',location.pathname)}else try{p=JSON.parse(sessionStorage.getItem('cab'))}catch{}
+    tabs,body,el('p','foot mut',`${c.measured?'Большинство просмотров на '+day(c.measured)+', точная дата у каждой ссылки. ':''}Нашли ошибку? Напишите в рабочий чат и приложите номер ролика.`));open(0);scrollTo(0,0)}
+const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+function openC(id,stay){if(!stay){teamY=scrollY;history.pushState({c:id},'')}cur=id;show(team.creators[id],team.built,btn('lnk bk','‹ Все креаторы',()=>{if(stay){history.replaceState(null,'');cur=null;showTeam()}else history.back()}))}
+addEventListener('popstate',()=>{if(!team)return;const id=history.state?.c||null;if(id===cur)return;if(id)openC(id,1);else{cur=null;showTeam(teamY)}});
+function showTeam(y=0){
+  document.title='Креаторы · Smart Beauty';const A=Object.values(team.creators),all=A.flatMap(c=>c.out),wt=A.flatMap(c=>c.wait),nod=L=>L.filter(o=>!o.d).length;
+  const months=[...new Set(all.map(o=>(o.d||'').slice(0,7)).filter(Boolean))].sort().reverse().slice(0,3),inP=o=>!per||(o.d||'').startsWith(per);
+  const res=el('div','grid'),no=el('p','empty','Ничего не нашлось'),main=el('div'),chips=el('div','chips'),nums=el('div','nums'),list=el('div','team');no.hidden=true;
+  const look=q=>{q=q.trim();const L=q.length>1?A.flatMap(c=>rolls(c).filter(o=>hit(o,q)).map(o=>[o,c])).slice(0,60):[];main.hidden=q.length>1;no.hidden=q.length<2||!!L.length;res.replaceChildren(...L.map(([o,c])=>tile(o,()=>video([o],0,c),1)))};
+  const draw=()=>{
+    chips.replaceChildren(...[['','Всё время'],...months.map(m=>[m,MN[m.slice(5)-1]])].map(([k,t])=>{const b=btn('',t,()=>{per=k;draw()});b.setAttribute('aria-pressed',k===per);return b}));
+    const O=all.filter(inP),n=nod(wt);
+    nums.replaceChildren(...[[sp(O.length),pl(O.length,'ролик вышел','ролика вышло','роликов вышло')],[short(sum(O,o=>o.v)),per?'просмотров у этих роликов':'просмотров'],[sp(wt.length),'ждут выхода сейчас',n&&'без даты '+sp(n)]].map(([b,t,w])=>el('div','',el('b','',b),el('span','',t),w?el('span','warn',w):null)));
+    list.replaceChildren(...A.map(c=>{const o=c.out.filter(inP);return{c,n:o.length,v:sum(o,x=>x.v)}}).sort((a,b)=>b.v-a.v||b.n-a.n).map(({c,n,v})=>{const b=btn('card','',()=>openC(c.id)),w=c.wait.length,z=nod(c.wait);
+      b.append(ava(c,'m'),el('span','ct',el('b','',c.name),el('span','mut',c.city||c.id),w?el('span','mut wq','Ждут выхода '+w,z?el('span','warn','Без даты '+z):null):null),el('span','cv2',el('b','',n?short(v):'—'),el('span','mut',n?rol(n):'не выходили')));return b}))};
+  draw();main.append(chips,nums,el('h3','','По креаторам'),list);
+  app.replaceChildren(el('header','nm th',el('h1','','Креаторы'),btn('lnk','Выйти',exit)),find('',look,'Найти ролик'),res,no,main,el('p','foot mut','Данные из реестра на '+day(team.built)+'. Просмотры считаем по всем площадкам.'));scrollTo(0,y)}
+(async()=>{let p=null;const h=decodeURIComponent(location.hash.slice(1)).split('.');if(h.length===2){p=h;history.replaceState(null,'',location.pathname)}else try{p=JSON.parse(localStorage.getItem('cab'))}catch{}
   if(p){app.replaceChildren(el('p','mut','Открываем…'));if(await go(...p))return}login(h.length===2?'Ссылка не подошла. Введите ID и код.':'')})();
+
+addEventListener('hashchange',()=>{if(location.hash.includes('.'))location.reload()});

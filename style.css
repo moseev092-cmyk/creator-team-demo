@@ -55,3 +55,13 @@ details{margin-top:8px}summary{min-height:44px;display:flex;align-items:center;f
 .info{padding-top:20px}.info .idb{margin-right:44px}.sp{margin-top:12px}.lk{width:100%;text-align:left}.lk:hover{background:var(--soft)}.lk b::after{content:' ›';color:var(--mut)}
 @media(max-width:700px){.grid{gap:14px 6px;margin:0}.find{font-size:16px}.sel{margin:8px -16px 14px;padding:3px 16px}.sel select{max-width:210px}.id{font-size:13px}.tt{font-size:12px}.info{padding-top:10px}.info .idb{margin-right:0}}
 @media(min-width:701px){.dlg[open]{grid-template-rows:1fr auto}.stage{grid-row:1/3}.info{padding-bottom:20px;min-height:0}.navs{position:static;justify-content:flex-end;padding:10px 20px;border-top:1px solid var(--line)}}
+
+/* версия 3 */
+.tg{display:block;margin:4px 0 8px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px}.tools{margin-top:4px}.tools .find{margin-bottom:4px}.grid{margin-top:6px}
+.tile .tt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--ink);line-height:1.35;margin-top:6px}.id+.tt{color:var(--mut);margin-top:0}
+.warn{color:var(--org)!important;font-weight:600}.nums .warn{display:block}.wq{margin-top:2px}.wq .warn{display:block}.h0{margin-top:8px}.idh{margin-top:26px}
+.job{padding:18px 18px 16px;border:1px solid var(--line);border-radius:14px;margin-top:12px}.job .gh{flex-wrap:wrap;gap:8px}.jt{font-weight:600;margin-top:14px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);margin:14px 0 0;padding:0}.steps li{position:relative;text-align:center;font-size:13px;color:var(--mut)}.steps i{display:block;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #C3CAD2;margin:0 auto 6px;position:relative;z-index:1}
+.steps li+li::before{content:'';position:absolute;top:7px;right:50%;width:100%;height:2px;background:#C3CAD2}.steps .dn i{background:var(--grn);border-color:var(--grn)}.steps .dn+li::before{background:var(--grn)}.steps .nw i{border:5px solid var(--grn)}.steps .nw{color:var(--ink);font-weight:700}
+.soon .kr:first-child{border-top:0}.bk{color:var(--ink);font-weight:600}
+@media(max-width:700px){.job{padding:16px 14px}.steps li{font-size:11.5px}.card{gap:12px}.nums{gap:10px}}
