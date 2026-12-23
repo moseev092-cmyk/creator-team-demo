@@ -18,14 +18,8 @@ async function unlock(id,code){
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(x.s),iterations:window.CAB.it},k,{name:'AES-GCM',length:256},false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(x.i)},key,bytes(x.d))));
 }
-function login(msg=''){
-  team=null;document.title='Страница креатора · Smart Beauty';
-  const f=el('form','login'),i=el('input'),c=el('input'),e=el('p','err',msg),b=el('button','pri','Открыть');e.setAttribute('role','alert');
-  i.id='id';i.autocomplete='username';i.placeholder='Например, МАРИЯ02';i.required=true;c.id='code';c.autocomplete='current-password';c.placeholder='12 букв и цифр';c.required=true;
-  const L=(t,n)=>{const l=el('label','',t);l.htmlFor=n;return l};
-  f.append(el('h1','','Страница креатора'),el('p','mut','Проще всего открыть личную ссылку от продюсера. Если её нет под рукой, введите ID и код'),L('Ваш ID','id'),i,L('Код из сообщения','code'),c,b,e);
-  f.onsubmit=async v=>{v.preventDefault();b.disabled=true;b.textContent='Открываем…';e.textContent='';await go(i.value,c.value)||(b.disabled=false,b.textContent='Открыть',e.textContent='ID или код не подошёл. Проверьте сообщение от продюсера.')};
-  app.replaceChildren(f);i.focus();
+function login(bad){document.title='Страница креатора · Smart Beauty';app.className='';
+  app.replaceChildren(el('div','nolink',el('h1','',bad?'Ссылка не открылась':'Нужна ваша личная ссылка'),el('p','mut',bad?'Возможно, она скопировалась не целиком. Откройте её ещё раз из сообщения или попросите новую в рабочем чате.':'Откройте её из сообщения, которое вам прислали. Если не нашли, напишите в рабочий чат.')))
 }
 async function go(id,code){
   id=id.trim().toUpperCase().replace(/\s/g,'').replace(/[ABCEHKMOPTX]/g,x=>'АВСЕНКМОРТХ'['ABCEHKMOPTX'.indexOf(x)]);code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');let d;
@@ -202,7 +196,7 @@ function show(c,built,back){
   const NN=allN(c),up=c.out.filter(o=>!isV(o)).length,st=[[sp(NN),pl(NN,'ролик всего','ролика всего','роликов всего')],[sp(up),pl(up,'вышел','вышло','вышло')],[short(V),'просмотров']];
   const tabs=el('div','tabs'),body=el('div');tabs.setAttribute('role','tablist');
   const T=[['Ролики',x=>feed(c,x)],...(c.demo?[]:[['Оплата',()=>money(c,id=>{open(0,id);tabs.scrollIntoView()})]]),['Что дальше',()=>nextView(c)]],open=(k,x)=>{tabs.replaceChildren(...T.map(([t],i)=>{const b=btn('',t,()=>open(i));b.setAttribute('role','tab');b.setAttribute('aria-selected',i===k);return b}));body.replaceChildren(...T[k][1](x))};
-  app.replaceChildren(el('header','me',ava(c,'l'),el('div','who',el('div','nm',el('h1','',c.name),back||btn('lnk','Выйти',exit)),el('p','mut',[c.city,c.id].filter(Boolean).join(' · '))),el('div','st',...st.map(([n,t])=>el('div','',el('b','',n),el('span','',t))))),
+  app.replaceChildren(el('header','me',ava(c,'l'),el('div','who',el('div','nm',el('h1','',c.name),back||''),el('p','mut',[c.city,c.id].filter(Boolean).join(' · '))),el('div','st',...st.map(([n,t])=>el('div','',el('b','',n),el('span','',t))))),
     top2(c,k=>open(k)),
     tabs,body,el('p','foot mut',`${c.measured?'Большинство просмотров на '+day(c.measured)+', точная дата у каждой ссылки. ':''}Нашли ошибку? Напишите в рабочий чат и приложите номер ролика.`));open(0);scrollTo(0,0)}
 const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
@@ -221,7 +215,7 @@ function showTeam(y=0){
       b.append(ava(c,'m'),el('span','ct',el('b','',c.name),el('span','mut',c.city||c.id),w?el('span','mut wq','Ждут выхода '+w,z?el('span','warn','Без даты '+z):null):null),el('span','cv2',el('b','',n?short(v):'—'),el('span','mut',n?rol(n):'не выходили'),!c.demo&&(z=>z?el('span','acc',z.due?mon(Math.round(z.due),c)+' к выплате':z.calc?'считаем '+mon(z.calc,c):'всё выплачено'):el('span','mut','оплату уточняем'))(states(c))));return b}))};
   draw();const tb=el('div','tabs'),box=el('div'),every=()=>feed({all:A.flatMap(c=>rolls(c).map(o=>Object.assign(o,{own:c}))),demo:A.every(c=>c.demo),shoots:[],out:[],wait:[]}),go=k=>{tView=k;tb.replaceChildren(...['Креаторы','Все ролики'].map((t,i)=>{const b=btn('',t,()=>go(i));b.setAttribute('role','tab');b.setAttribute('aria-selected',i===k);return b}));box.replaceChildren(...(k?every():[chips,nums,el('h3','','По креаторам'),list]))};
   main.append(tb,box);go(tView);
-  app.replaceChildren(el('header','nm th',el('h1','','Креаторы'),btn('lnk','Выйти',exit)),find('',look,'Найти ролик'),res,no,main,el('p','foot mut','Данные из реестра на '+day(team.built)+'. Просмотры считаем по всем площадкам.'));scrollTo(0,y)}
+  app.replaceChildren(el('header','nm th',el('h1','','Креаторы')),find('',look,'Найти ролик'),res,no,main,el('p','foot mut','Данные из реестра на '+day(team.built)+'. Просмотры считаем по всем площадкам.'));scrollTo(0,y)}
 // ——— версия 5: три состояния денег, съёмки с количеством, номера роликов
 const uniq=(c,id)=>rolls(c).filter(o=>shootOf(o.id)===id&&!isV(o)).length,vers=(c,id)=>rolls(c).filter(o=>shootOf(o.id)===id&&isV(o)).length;
 const planN=(c,s)=>Math.max(c.plan?.[s.id]||0,uniq(c,s.id)),allN=c=>sum(c.shoots,s=>planN(c,s));
@@ -274,6 +268,6 @@ function money(c){const k=c.kpi,Z=states(c),a=[];if(!k)return[el('p','mut','Ус
   a.push(el('p','mut sp','Предварительный расчёт по нашей договорённости. Увидели неточность, напишите в рабочий чат.'));return a}
 const hist=(x,c,[cl,t])=>el('div','hs',el('div','',el('b','',x.t),el('span','mut',[x.d,...(x.p||[]).map(([n,v])=>n+' '+mon(v,c))].filter(Boolean).join(' · '))),el('span','hv',el('b','v',mon(x.sum,c)),el('span','ps '+cl,t)));
 (async()=>{let p=null;const h=decodeURIComponent(location.hash.slice(1)).split('.');if(h.length===2){p=h;history.replaceState(null,'',location.pathname)}else try{p=JSON.parse(localStorage.getItem('cab'))}catch{}
-  if(p){app.replaceChildren(el('p','mut','Открываем…'));if(await go(...p))return}login(h.length===2?'Ссылка не подошла. Введите ID и код.':'')})();
+  if(p){app.replaceChildren(el('p','mut','Открываем…'));if(await go(...p))return}login(h.length===2)})();
 
 addEventListener('hashchange',()=>{if(location.hash.includes('.'))location.reload()});
