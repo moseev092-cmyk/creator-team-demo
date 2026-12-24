@@ -68,8 +68,8 @@ function track(S,v){const p=pos(S.map(x=>x[0]),v),f=el('i');f.style.width=p*100+
 function ten(g,k,c){
   const L=c.out.filter(o=>o.k?.g===g.n).sort((a,b)=>b.k.v-a.k.v),T=k.type==='ladder',one=!k.group;
   const d=el('details','',el('summary','',T?'Просмотры каждого ролика':'Сколько принёс каждый ролик'),...L.map((o,i)=>{const b=btn('kr','',()=>video(L,i,c));b.append(pic(o,'mini'),el('span','',el('b','',o.t),el('span','mut',sid(o.id))),el('span','v',T?sp(o.k.v):rub(o.k.s)));return b}));
-  const when=g.paid?`Выплачено, ${g.act}. Десятка закрыта, новые просмотры доплаты не добавляют`:g.end?`Просмотры считаем до ${day(g.end)}, `+(g.pay&&g.pay!==g.end?'платим до '+day(g.pay):'потом подписываем отчёт и платим'):`Вышло ${g.c} из ${k.group}. Итог подведём ${T?'через месяц после выхода десятого':`через ${k.days} дней после выхода десятого`}`;
-  return el('section','ten',el('div','gh',el('h3','',one?L[0].t:tenN(g)),badge(kst(g))),el('b','huge',rub(g.s)),el('p','mut',`${rol(g.c)}, ${g.a===g.b?'вышел '+day(g.a):'вышли '+day(g.a)+' – '+day(g.b)}. ${vw(g.v)}${g.paid?' на '+day(g.end):''}`),!g.paid&&T&&track(k.stops,g.v),g.need&&el('p','next',`Ещё ${vw(g.need)} на всю десятку, и доплата вырастет на ${rub(g.add)}`),el('p','mut',when),d)}
+  const when=g.filed&&!g.paid?`Сумма согласована, ${g.filed}. Ждём перевода`:g.paid?`Выплачено, ${g.act}. Десятка закрыта, новые просмотры доплаты не добавляют`:g.end?`Просмотры считаем до ${day(g.end)}, `+(g.pay&&g.pay!==g.end?'платим до '+day(g.pay):'потом подписываем отчёт и платим'):`Вышло ${g.c} из ${k.group}. Итог подведём ${T?'через месяц после выхода десятого':`через ${k.days} дней после выхода десятого`}`;
+  return el('section','ten',el('div','gh',el('h3','',one?L[0].t:tenN(g)),badge(kst(g))),el('b','huge',rub(g.s)),el('p','mut',`${rol(g.c)}, ${g.a===g.b?'вышел '+day(g.a):'вышли '+day(g.a)+' – '+day(g.b)}. ${vw(g.v)}${g.paid?' на '+day(g.end):''}`),!g.paid&&T&&track(k.stops,g.v),g.need&&!g.filed&&el('p','next',`Ещё ${vw(g.need)} на всю десятку, и доплата вырастет на ${rub(g.add)}`),el('p','mut',when),d)}
 const RULE=k=>k.type==='ladder'?[...k.steps.map(([a,b,s,r])=>line(a?(b?`от ${short(a)} до ${short(b)}`:`больше ${short(a)}`):`до ${short(b)}`,'+'+rub(r),el('span','mut','за каждые '+short(s)))),el('p','mut',`Складываем просмотры десяти роликов подряд в Instagram, YouTube, TikTok и ВКонтакте. Неполные 10 тыс. и 100 тыс. не считаются. Предел ${rub(k.cap)} за десятку.`)]
   :[el('p','',`${rub(k.per1000)} за каждую 1${NB}000 просмотров в Instagram, YouTube, TikTok и ВКонтакте за первые ${k.days} дней после выхода.`+(k.group?(k.sizes?` Первые ${rol(k.sizes[1])} оплачиваем отдельно, дальше за каждые ${k.group} роликов.`:` Платим, когда выйдут ${k.group} роликов и закончится счёт по последнему.`):''))];
 const ksum=(k,f)=>sum((k?.groups||[]).filter(f),g=>g.s),ssum=(c,st)=>sum(c.shoots.filter(s=>s.pay===st&&s.sum),s=>s.sum[0]+s.sum[1]);
@@ -219,7 +219,7 @@ function showTeam(y=0){
 // ——— версия 5: три состояния денег, съёмки с количеством, номера роликов
 const uniq=(c,id)=>rolls(c).filter(o=>shootOf(o.id)===id&&!isV(o)).length,vers=(c,id)=>rolls(c).filter(o=>shootOf(o.id)===id&&isV(o)).length;
 const planN=(c,s)=>Math.max(c.plan?.[s.id]||0,uniq(c,s.id)),allN=c=>sum(c.shoots,s=>planN(c,s));
-const late=g=>!g.paid&&g.end&&g.end<TD,open_=c=>(c.kpi?.groups||[]).filter(g=>!g.paid&&!late(g));
+const late=g=>!g.paid&&(g.filed||g.end&&g.end<TD),open_=c=>(c.kpi?.groups||[]).filter(g=>!g.paid&&!late(g));
 function states(c){if(c.demo||!c.kpi||!c.led)return null;const L=c.led;return{calc:sum(open_(c),g=>g.s),due:sum(L.due,x=>x.sum)+sum((c.kpi.groups||[]).filter(late),g=>g.s),paid:sum(L.paid,x=>x.sum)}}
 const PS={'Оплачено':['ok','выплачено'],'Счёт на оплате':['du','к выплате']},rateSt=o=>PS[o.pay]||['','оплату уточняем'];
 function near(c){const g=open_(c).filter(g=>g.end).sort((a,b)=>a.end.localeCompare(b.end))[0],w=open_(c).find(g=>!g.end),k=c.kpi;
@@ -256,13 +256,13 @@ function feed(c,shoot=''){
 function earn(o,c){if(c.demo)return[];const k=c.kpi,g=o.k&&k?.groups?.find(g=>g.n===o.k.g),r=k&&!isV(o)?rateOf(o,c):0,a=[],bd=([cl,t])=>el('span','ps '+cl,t);
   if(!k)return[el('div','earn',el('p','mut','Оплату по этому ролику уточняем'))];
   if(isV(o))a.push(line('Версия ролика','',el('span','mut','входит в оплату съёмки')));else if(r)a.push(line('За ролик',mon(r,c),bd(rateSt(o))));
-  if(k.type==='ladder'){a.push(g?line('Доплата за просмотры','',el('span','mut',tenN(g).toLowerCase())):line('Доплата за просмотры','',el('span','mut','после выхода')));if(g)a.push(el('p','mut',`Доплата общая за десять роликов подряд. ${tenN(g)}: ${vw(g.v)}, ${g.paid?'выплачено':'пока'} ${rub(g.s)}.${g.end&&!g.paid?' Итог '+day(g.end)+'.':''}`))}
+  if(k.type==='ladder'){a.push(g?line('Доплата за просмотры','',el('span','mut',tenN(g).toLowerCase())):line('Доплата за просмотры','',el('span','mut','после выхода')));if(g)a.push(el('p','mut',`Доплата общая за десять роликов подряд. ${tenN(g)}: ${vw(g.v)}, ${g.paid?'выплачено':late(g)?'к выплате':'пока'} ${rub(g.s)}.${g.end&&!g.paid&&!late(g)?' Итог '+day(g.end)+'.':''}`))}
   else if(k.type==='per1000'){if(!o.k)a.push(line('За просмотры','',el('span','mut','начнём считать после выхода')));else{a.push(line('За просмотры',rub(o.k.s),bd(g.paid?PS['Оплачено']:['ca','считаем'])));if(r)a.push(line('Итого',rub(r+o.k.s),null,1));a.push(el('p','mut',`${vw(o.k.v)} по ${rub(k.per1000)} за 1${NB}000. Считаем первые ${k.days} дней после выхода.`))}}
   else a.push(el('p','mut',k.text));
   return[el('div','earn',...a)]}
 function money(c){const k=c.kpi,Z=states(c),a=[];if(!k)return[el('p','mut','Условия оплаты уточняем. Как только внесём, здесь появятся суммы.')];
   if(Z){a.push(el('dl','ex',el('dt','','Считаем'),el('dd','','доплата за просмотры, сумма меняется, пока идёт счёт'),el('dt','','К выплате'),el('dd','','работа принята, сумма точная, ждёт перевода'),el('dt','','Выплачено'),el('dd','','деньги отправлены')));
-    if(c.led.due.length)a.push(el('h3','','К выплате'),...c.led.due.map(x=>hist(x,c,['du','к выплате'])));
+    const DU=[...(k.groups||[]).filter(late).map(g=>({t:'Доплата, '+tenN(g).toLowerCase(),d:g.filed||'',sum:g.s})),...c.led.due];if(DU.length)a.push(el('h3','','К выплате'),...DU.map(x=>hist(x,c,['du','к выплате'])));
     a.push(el('h3','','История выплат'),...(c.led.paid.length?c.led.paid.map(x=>hist(x,c,PS['Оплачено'])):[el('p','mut','Выплат пока не было')]))}
   const fut=c.shoots.filter(s=>s.st in AT&&rateOf({id:s.id+'-Р01'},c)&&planN(c,s));if(fut.length)a.push(el('h3','','После приёмки роликов'),...fut.map(s=>el('div','hs',el('div','',el('b','',`Съёмка ${+s.n}, ${rol(planN(c,s))}`),el('span','mut',`${planN(c,s)} × ${mon(rateOf({id:s.id+'-Р01'},c),c)}`)),el('b','v',mon(planN(c,s)*rateOf({id:s.id+'-Р01'},c),c)))));
   if(k.groups){a.push(el('h3','','Доплата за просмотры'),...(k.groups.length?[...k.groups].sort((x,y)=>(!!x.paid-!!y.paid)||x.n-y.n).map(g=>ten(g,k,c)):[el('p','mut','Начнём считать, когда выйдет первый ролик')]),el('details','rule',el('summary','','Как считается доплата'),...RULE(k)))}else a.push(el('h3','','Условия'),el('p','',k.text));
