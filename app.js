@@ -102,7 +102,7 @@ function planView(c){
   const rest=c.shoots.filter(s=>!s.done&&!s.ready);
   return [tabs,box,...(rest.length?[el('h3','','Съёмки в работе'),...rest.map(s=>el('div','row r2',el('b','',(s.n?'Съёмка '+s.n+' · ':'')+s.brand),el('span','mut',(s.date?day(s.date):'дата не назначена')+' · '+s.st)))]:[])];
 }
-const STG=['Идеи','Сценарии','Съёмка','Проверка','Выход'],AT={'Знакомимся':0,'Запланирована':0,'Согласуем идеи':0,'Согласуем сценарии':1,'Ждёт съёмки':2,'Проверяем монтаж':3},YOU=['идеи','сценарии','съёмка','ролики'],WE=['согласуем идеи','согласуем сценарии','готовим съёмку','проверяем ролики'];
+const STG=['Идеи','Сценарии','Съёмка','Проверка','Выход'],AT={'Знакомимся':0,'Запланирована':0,'Собираем идеи':0,'Согласуем идеи':0,'Готовим сценарии':1,'Согласуем сценарии':1,'Ждёт съёмки':2,'Проверяем монтаж':3},YOU=['идеи','сценарии','съёмка','ролики'],WE=['согласуем идеи','согласуем сценарии','готовим съёмку','проверяем ролики'];
 function nextView(c){
   const W=c.shoots.filter(s=>s.st in AT).map(s=>({...s,k:AT[s.st],you:s.turn==='Креатор'})).sort((a,b)=>b.you-a.you||b.k-a.k),up=c.wait.filter(o=>o.d&&o.d>=TD),nd=c.wait.length-up.length,a=[];
   a.push(el('h3','h0','Съёмки в работе'));
@@ -193,7 +193,7 @@ function top2(c,go){const Z=c.demo?null:total(c),D=nextPay(c),W=c.shoots.filter(
     W.length?row('do',team?'Ждём креатора':'Ход за вами',el('b','',W.map(s=>YOU[AT[s.st]]+(s.n?', съёмка '+(+s.n):'')).join('; ')),W.map(s=>s.due&&s.due>=TD&&'Срок '+day(s.due)).filter(Boolean).join(' · '),()=>go(last)):row('do ok2','Сейчас',el('b','',team?'Ход за нами':'От вас ничего не нужно'),'',()=>go(last)))}
 function show(c,built,back){
   document.title=c.name+' · Smart Beauty';const P=sum(c.out,o=>o.p.length),V=sum(c.out,o=>o.v);
-  const NN=allN(c),up=c.out.filter(o=>!isV(o)).length,st=[[sp(NN),pl(NN,'ролик всего','ролика всего','роликов всего')],[sp(up),pl(up,'вышел','вышло','вышло')],[short(V),'просмотров']];
+  const NN=c.out.length+c.wait.length,up=c.out.length,st=[[sp(NN),pl(NN,'ролик готов','ролика готово','роликов готово')],[sp(up),pl(up,'вышел','вышло','вышло')],[short(V),'просмотров']];
   const tabs=el('div','tabs'),body=el('div');tabs.setAttribute('role','tablist');
   const T=[['Ролики',x=>feed(c,x)],...(c.demo?[]:[['Оплата',()=>money(c,id=>{open(0,id);tabs.scrollIntoView()})]]),['Что дальше',()=>nextView(c)]],open=(k,x)=>{tabs.replaceChildren(...T.map(([t],i)=>{const b=btn('',t,()=>open(i));b.setAttribute('role','tab');b.setAttribute('aria-selected',i===k);return b}));body.replaceChildren(...T[k][1](x))};
   app.replaceChildren(el('header','me',ava(c,'l'),el('div','who',el('div','nm',el('h1','',c.name),back||''),el('p','mut',[c.city,c.id].filter(Boolean).join(' · '))),el('div','st',...st.map(([n,t])=>el('div','',el('b','',n),el('span','',t))))),
@@ -225,11 +225,12 @@ const PS={'Оплачено':['ok','выплачено'],'Счёт на опла
 function near(c){const g=open_(c).filter(g=>g.end).sort((a,b)=>a.end.localeCompare(b.end))[0],w=open_(c).find(g=>!g.end),k=c.kpi;
   if(g)return`${g.pay&&g.pay!==g.end?'Ближайшая выплата '+day(g.pay):'Ближайший расчёт '+day(g.end)}: около ${mon(g.s,c)} за просмотры${k.type==='ladder'?', '+tenN(g).toLowerCase():''}`;
   if(w)return`Доплату считаем за каждые ${k.group} роликов. Вышло ${w.c}, до расчёта ещё ${k.group-w.c}`;return''}
+const doWhat=W=>{const m={};W.forEach(s=>(m[YOU[AT[s.st]]]??=[]).push(+s.n||s.n));return Object.entries(m).map(([k,n])=>{n=n.filter(Boolean).sort((a,b)=>a-b);return k+(n.length>1?': съёмки '+n.slice(0,-1).join(', ')+' и '+n.at(-1):n.length?': съёмка '+n[0]:'')}).join('; ')};
 function top2(c,go){const Z=c.demo?null:states(c),W=c.shoots.filter(s=>s.st in AT&&s.turn==='Креатор'),last=c.demo?1:2,box=el('div','top2');
   if(Z){const b=btn('st3','',()=>go(1)),n=near(c);b.append(...[['Считаем',Z.calc,'сумма ещё меняется','ca'],['К выплате',Z.due,'сумма точная','du'],['Выплачено',Z.paid,'уже у '+(team?'креатора':'вас'),'ok']].map(([t,v,m,k])=>el('span','s '+k,el('span','l',t),el('b','',mon(Math.round(v),c)),el('span','mut',m))));box.append(b);if(n)box.append(el('p','nr',n))}
   else if(!c.demo){const b=btn('tp mo','',()=>go(1));b.append(el('span','l','Оплата'),el('b','',c.kpi?.text?'Статус оплаты уточняем':'Условия уточняем'),c.kpi?.text?el('span','mut',c.kpi.text):'',el('span','go','›'));box.append(b)}
-  const d=btn('tp do'+(W.length?'':' ok2'),'',()=>go(last)),due=W.map(s=>s.due&&s.due>=TD&&'Срок '+day(s.due)).filter(Boolean).join(' · ');
-  d.append(el('span','l',W.length?(team?'Ждём креатора':'Ход за вами'):'Сейчас'),el('b','',W.length?W.map(s=>YOU[AT[s.st]]+(s.n?', съёмка '+(+s.n):'')).join('; '):team?'Ход за нами':'От вас ничего не нужно'),due?el('span','mut',due):'',el('span','go','›'));box.append(d);return box}
+  const d=btn('tp do'+(W.length?'':' ok2'),'',()=>go(last)),due=[...new Set(W.map(s=>s.due&&s.due>=TD&&'Срок '+day(s.due)).filter(Boolean))].join(' · ');
+  d.append(el('span','l',W.length?(team?'Ждём креатора':'Ход за вами'):'Сейчас'),el('b','',W.length?doWhat(W):team?'Ход за нами':'От вас ничего не нужно'),due?el('span','mut',due):'',el('span','go','›'));box.append(d);return box}
 function pay2(o,c){c=o.own||c;if(c.demo)return'';const k=c.kpi,m=el('span','mn');if(!k)return el('span','mn q','Оплату уточняем');
   const row=(v,[cl,t])=>m.append(el('span','ac',el('b','',v),' ',el('span','ps '+cl,t)));
   if(isV(o))m.append(el('span','q','Версия, входит в оплату съёмки'));else if(rateOf(o,c))row(mon(rateOf(o,c),c),rateSt(o));
