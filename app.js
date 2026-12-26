@@ -10,7 +10,7 @@ const btn=(c,t,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return 
 const link=(c,t,u)=>{const a=el('a',c,t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a};
 const pic=(o,c,eager)=>{if(!o?.c)return el('span',c+' none',o?.t||'');const i=el('img',c);i.src='c/'+o.c;i.alt='';i.decoding='async';if(!eager)i.loading='lazy';return i};
 const vw=n=>sp(n)+NB+pl(n,'просмотр','просмотра','просмотров');
-let team=null,closeV=null,cur=null,teamY=0,tView=0,per='';const TD=new Date().toLocaleDateString('sv');
+let team=null,closeV=null,cur=null,teamY=0,tView=0,per='',ctry='';const CO={'РФ':'Россия','КЗ':'Казахстан'};const TD=new Date().toLocaleDateString('sv');
 // ——— вход
 async function unlock(id,code){
   const x=window.CAB.b[id];if(!x)throw 0;
@@ -203,18 +203,21 @@ const MN=['Январь','Февраль','Март','Апрель','Май','И
 function openC(id,stay){if(!stay){teamY=scrollY;history.pushState({c:id},'')}cur=id;show(team.creators[id],team.built,btn('lnk bk','‹ Все креаторы',()=>{closeV?.();history.replaceState(null,'');cur=null;showTeam(teamY)}))}
 addEventListener('popstate',()=>{if(!team)return;const id=history.state?.c||null;if(id===cur)return;if(id)openC(id,1);else{cur=null;showTeam(teamY)}});
 function showTeam(y=0){
-  document.title='Креаторы · Smart Beauty';const A=Object.values(team.creators),all=A.flatMap(c=>c.out),wt=A.flatMap(c=>c.wait),nod=L=>L.filter(o=>!o.d).length;
+  document.title='Креаторы · Smart Beauty';const AA=Object.values(team.creators),A=AA.filter(c=>!ctry||c.co===ctry),all=A.flatMap(c=>c.out),wt=A.flatMap(c=>c.wait),nod=L=>L.filter(o=>!o.d).length;
   const months=[...new Set(all.map(o=>(o.d||'').slice(0,7)).filter(Boolean))].sort().reverse().slice(0,3),inP=o=>!per||(o.d||'').startsWith(per);
-  const res=el('div','grid'),no=el('p','empty','Ничего не нашлось'),main=el('div'),chips=el('div','chips'),nums=el('div','nums'),list=el('div','team');no.hidden=true;
+  const res=el('div','grid'),no=el('p','empty','Ничего не нашлось'),main=el('div'),chips=el('div','chips'),nums=el('div','nums'),cmp=el('div','team'),list=el('div','team');no.hidden=true;
   const look=q=>{q=q.trim();const L=q.length>1?A.flatMap(c=>rolls(c).filter(o=>hit(o,q)).map(o=>[o,c])).slice(0,60):[];main.hidden=q.length>1;no.hidden=q.length<2||!!L.length;res.replaceChildren(...L.map(([o,c])=>tile(o,()=>video([o],0,c),c,c)))};
   const draw=()=>{
     chips.replaceChildren(...[['','Всё время'],...months.map(m=>[m,MN[m.slice(5)-1]])].map(([k,t])=>{const b=btn('',t,()=>{per=k;draw()});b.setAttribute('aria-pressed',k===per);return b}));
     const O=all.filter(inP),n=nod(wt);
     nums.replaceChildren(...[[sp(O.length),pl(O.length,'ролик вышел','ролика вышло','роликов вышло')],[short(sum(O,o=>o.v)),per?'просмотров у этих роликов':'просмотров'],[sp(wt.length),'ждут выхода сейчас',n&&'без даты '+sp(n)]].map(([b,t,w])=>el('div','',el('b','',b),el('span','',t),w?el('span','warn',w):null)));
+    cmp.replaceChildren(...(ctry?[]:[el('h3','','По странам'),...Object.entries(CO).map(([k,t])=>{const L=AA.filter(c=>c.co===k),o=L.flatMap(c=>c.out).filter(inP),v=sum(o,x=>x.v),b=btn('card co','',()=>{ctry=k;showTeam()});
+      b.append(el('span','ct',el('b','',t),el('span','mut',L.length+NB+pl(L.length,'креатор','креатора','креаторов')),el('span','mut','Ждут выхода '+sp(sum(L,c=>c.wait.length)))),el('span','cv2',el('b','',o.length?short(v):'—'),el('span','mut',o.length?rol(o.length):'не выходили'),o.length?el('span','mut','в среднем '+short(v/o.length)+' на ролик'):null));return b})]));
     list.replaceChildren(...A.map(c=>{const o=c.out.filter(inP);return{c,n:o.length,v:sum(o,x=>x.v)}}).sort((a,b)=>b.v-a.v||b.n-a.n).map(({c,n,v})=>{const b=btn('card','',()=>openC(c.id)),w=c.wait.length,z=nod(c.wait);
       b.append(ava(c,'m'),el('span','ct',el('b','',c.name),el('span','mut',c.city||c.id),w?el('span','mut wq','Ждут выхода '+w,z?el('span','warn','Без даты '+z):null):null),el('span','cv2',el('b','',n?short(v):'—'),el('span','mut',n?rol(n):'не выходили'),!c.demo&&(z=>z?el('span','acc',z.due?mon(Math.round(z.due),c)+' к выплате':z.calc?'считаем '+mon(z.calc,c):'всё выплачено'):el('span','mut','оплату уточняем'))(states(c))));return b}))};
-  draw();const tb=el('div','tabs'),box=el('div'),every=()=>feed({all:A.flatMap(c=>rolls(c).map(o=>Object.assign(o,{own:c}))),demo:A.every(c=>c.demo),shoots:[],out:[],wait:[]}),go=k=>{tView=k;tb.replaceChildren(...['Креаторы','Все ролики'].map((t,i)=>{const b=btn('',t,()=>go(i));b.setAttribute('role','tab');b.setAttribute('aria-selected',i===k);return b}));box.replaceChildren(...(k?every():[chips,nums,el('h3','','По креаторам'),list]))};
-  main.append(tb,box);go(tView);
+  const cs=el('div','chips cos',...[['','Обе страны'],...Object.entries(CO)].map(([k,t])=>{const b=btn('',t+' ',()=>{ctry=k;showTeam(scrollY);app.querySelector('.cos [aria-pressed=true]').focus({preventScroll:true})});b.append(el('span','cnt',sp(AA.filter(c=>!k||c.co===k).length)));b.setAttribute('aria-pressed',k===ctry);return b}));cs.setAttribute('role','group');cs.setAttribute('aria-label','Страна');
+  draw();const tb=el('div','tabs'),box=el('div'),every=()=>feed({all:A.flatMap(c=>rolls(c).map(o=>Object.assign(o,{own:c}))),demo:A.every(c=>c.demo),shoots:[],out:[],wait:[]}),go=k=>{tView=k;tb.replaceChildren(...['Креаторы','Все ролики'].map((t,i)=>{const b=btn('',t,()=>go(i));b.setAttribute('role','tab');b.setAttribute('aria-selected',i===k);return b}));box.replaceChildren(...(k?every():[chips,nums,cmp,el('h3','','По креаторам'),list]))};
+  main.append(cs,tb,box);go(tView);
   app.replaceChildren(el('header','nm th',el('h1','','Креаторы')),find('',look,'Найти ролик'),res,no,main,el('p','foot mut','Данные из реестра на '+day(team.built)+'. Просмотры считаем по всем площадкам.'));scrollTo(0,y)}
 // ——— версия 5: три состояния денег, съёмки с количеством, номера роликов
 const uniq=(c,id)=>rolls(c).filter(o=>shootOf(o.id)===id&&!isV(o)).length,vers=(c,id)=>rolls(c).filter(o=>shootOf(o.id)===id&&isV(o)).length;
